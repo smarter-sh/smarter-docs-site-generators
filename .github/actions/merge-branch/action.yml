@@ -1,6 +1,16 @@
 ---
 #------------------------------------------------------------------------------
-# Merge one branch into another.
+# Merge one branch into another, e.g. main into alpha after a release.
+#
+# A plain merge, never one that picks a side. Only main commits the release
+# files (CHANGELOG.md and the versions, release.config.js), so merging main
+# into alpha or beta can't conflict on them. A conflict here is a conflict in
+# the code, and a person must resolve it: the merge is aborted, nothing is
+# pushed, and the step fails. (-Xtheirs, which this action used before, would
+# have silently dropped alpha's side of every conflicting hunk.)
+#
+# A target branch that doesn't exist, e.g. a repository without beta, is
+# skipped, with a notice.
 #------------------------------------------------------------------------------
 name: Merge
 description: "Merge one branch into another"
@@ -38,7 +48,23 @@ runs:
     - name: Merge
       id: merge
       shell: bash
+      env:
+        SOURCE: ${{ inputs.source-branch }}
+        TARGET: ${{ inputs.target-branch }}
+        TOKEN: ${{ inputs.github-token }}
+        # owner/name, e.g. smarter-sh/smarter-docs-site-generators.
+        REPOSITORY: ${{ github.repository }}
       run: |
+        # ls-remote --exit-code exits 2 when the branch doesn't exist. Any other failure is an error.
+        status=0
+        git ls-remote --exit-code --heads origin "$TARGET" > /dev/null || status=$?
+        if [[ "$status" == 2 ]]; then
+          echo "::notice::There is no $TARGET branch, so $SOURCE is not merged into it."
+          exit 0
+        elif [[ "$status" != 0 ]]; then
+          echo "::error::Couldn't list the $TARGET branch (git ls-remote exited $status)."
+          exit 1
+        fi
         git config --local user.email "action@github.com"
         git config --local user.name "GitHub Action"
         # Merge origin/<source>, not the local branch. actions/checkout
