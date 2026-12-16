@@ -9,7 +9,7 @@
  */
 
 /** The version of the embed script that this release is tested with. Copied from ../embed.json. */
-export const EMBED_VERSION = "1.1.13";
+export const EMBED_VERSION = "1.5.2";
 
 /** The launcher's corners. */
 export const POSITIONS = ["bottom-right", "bottom-left"];
