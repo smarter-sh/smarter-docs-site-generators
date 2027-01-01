@@ -39,7 +39,7 @@ jobs:
         run: cd docusaurus && npm install --include=dev && npx vitest run --coverage && npm run typecheck
       - name: Upload Docusaurus coverage to Codecov
         if: matrix.node-version == '24'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: ./docusaurus/coverage/lcov.info
           flags: docusaurus
@@ -68,7 +68,7 @@ jobs:
         run: python -m pytest sphinx/tests --cov=sphinx_smarter_chat --cov-report=term-missing --cov-report=xml:coverage/sphinx.xml --cov-fail-under=95
       - name: Upload MkDocs coverage to Codecov
         if: matrix.python-version == '3.14'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: ./coverage/mkdocs.xml
           flags: mkdocs
@@ -76,7 +76,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Upload Sphinx coverage to Codecov
         if: matrix.python-version == '3.14'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: ./coverage/sphinx.xml
           flags: sphinx
